@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10131c">
+    <title>NEXUS TOOLS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <span class="brand-mark">N</span>
+                <div>
+                    <h1>ILUBA TOOLS</h1>
+                    <p>Твои инструменты. В одном месте.</p>
+                </div>
+            </div>
+            <div class="header-controls"><button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true" title="Отключить звуки">🔊 ЗВУК ВКЛ</button><span class="status"><i></i> СИСТЕМА ГОТОВА</span></div>
+        </div>
+    </header>
+
+    <main>
+        <section class="welcome" id="welcome">
+            <p class="eyebrow">ЦЕНТР ИНСТРУМЕНТОВ</p>
+            <h2>Добро пожаловать!</h2>
+            <p>Выбери инструмент и приступай к работе.</p>
+        </section>
+
+        <section class="tools" id="tools">
+            <article class="tool-card">
+                <div class="card-icon">＋</div>
+                <h3>Калькулятор</h3>
+                <p>Быстрые математические вычисления.</p>
+                <button data-tool="calculator">Открыть <span>→</span></button>
+            </article>
+            <article class="tool-card">
+                <div class="card-icon">Aa</div>
+                <h3>Счётчик слов</h3>
+                <p>Подсчёт слов, символов и строк.</p>
+                <button data-tool="words">Открыть <span>→</span></button>
+            </article>
+            <article class="tool-card">
+                <div class="card-icon">⇄</div>
+                <h3>Конвертер</h3>
+                <p>Перевод единиц длины и массы.</p>
+                <button data-tool="converter">Открыть <span>→</span></button>
+            </article>
+            <article class="tool-card">
+                <div class="card-icon">⚄</div>
+                <h3>Генератор</h3>
+                <p>Создание случайных строк.</p>
+                <button data-tool="generator">Открыть <span>→</span></button>
+            </article>
+            <article class="tool-card">
+                <div class="card-icon">{ }</div>
+                <h3>JSON Formatter</h3>
+                <p>Проверка и форматирование JSON.</p>
+                <button data-tool="json">Открыть <span>→</span></button>
+            </article>
+            <article class="tool-card">
+                <div class="card-icon">◷</div>
+                <h3>Таймер</h3>
+                <p>Обратный отсчёт и секундомер.</p>
+                <button data-tool="timer">Открыть <span>→</span></button>
+            </article>
+        </section>
+
+        <section class="tool-screen hidden" id="tool-screen">
+            <button class="back-button" id="back-button">← Назад к инструментам</button>
+            <div id="tool-content"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>ILUBA TOOLS © 2026</p>
+        <p>Создано с помощью Мозга Илюши</p>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
