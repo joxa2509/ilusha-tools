@@ -109,6 +109,7 @@ const toolTitles = {
   generator: "Генератор случайных строк",
   json: "JSON Formatter",
   timer: "Таймер и секундомер",
+  todo: "Список задач",
 };
 
 let currentCleanup = null;
@@ -125,7 +126,7 @@ function openTool(name) {
   toolsSection.classList.add("hidden");
   welcomeSection.classList.add("hidden");
   toolScreen.classList.remove("hidden");
-  toolContent.innerHTML = `<div class="tool-heading"><p class="eyebrow">NEXUS / ИНСТРУМЕНТ</p><h2>${toolTitles[name]}</h2></div>`;
+  toolContent.innerHTML = `<div class="tool-heading"><p class="eyebrow">ILUBA / ИНСТРУМЕНТ</p><h2>${toolTitles[name]}</h2></div>`;
   const views = {
     calculator: calculatorView,
     words: wordsView,
@@ -133,6 +134,7 @@ function openTool(name) {
     generator: generatorView,
     json: jsonView,
     timer: timerView,
+    todo: todoView,
   };
   views[name]();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -423,7 +425,7 @@ function generatorView() {
 function jsonView() {
   addPanel(`
         <label for="json-input">JSON</label>
-        <textarea id="json-input" rows="9" placeholder='{"name":"NEXUS","active":true}'></textarea>
+        <textarea id="json-input" rows="9" placeholder='{"name":"ILUBA","active":true}'></textarea>
         <div class="button-row">
             <button class="action-button" id="format-json">Форматировать</button>
             <button class="secondary-button" id="minify-json">Минифицировать</button>
@@ -562,4 +564,155 @@ function timerView() {
   };
 
   render();
+}
+
+function todoView() {
+  addPanel(`
+        <div class="todo-form">
+            <input id="todo-input" type="text" maxlength="200" placeholder="Что нужно сделать?" autocomplete="off" aria-label="Новая задача">
+            <button class="action-button" id="todo-add" type="button">Добавить</button>
+        </div>
+        <div class="todo-filters" role="tablist" aria-label="Фильтр задач">
+            <button type="button" class="filter-chip is-active" data-filter="all">Все</button>
+            <button type="button" class="filter-chip" data-filter="active">Активные</button>
+            <button type="button" class="filter-chip" data-filter="done">Готовые</button>
+        </div>
+        <ul class="todo-list" id="todo-list"></ul>
+        <div class="todo-footer">
+            <span class="hint" id="todo-count" aria-live="polite"></span>
+            <button type="button" class="secondary-button" id="todo-clear">Удалить готовые</button>
+        </div>
+    `);
+
+  const STORAGE_KEY = "iluba-todos";
+  const input = document.getElementById("todo-input");
+  const list = document.getElementById("todo-list");
+  const count = document.getElementById("todo-count");
+  const clearBtn = document.getElementById("todo-clear");
+  const chips = toolContent.querySelectorAll("[data-filter]");
+  let filter = "all";
+  let todos = [];
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(saved)) {
+      todos = saved
+        .filter((t) => t && typeof t.text === "string")
+        .map((t) => ({ id: String(t.id), text: t.text, done: Boolean(t.done) }));
+    }
+  } catch {
+    todos = [];
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    } catch {
+      /* хранилище недоступно — работаем без сохранения */
+    }
+  }
+
+  function render() {
+    list.textContent = "";
+    const visible = todos.filter(
+      (t) => filter === "all" || (filter === "done" ? t.done : !t.done),
+    );
+
+    if (!visible.length) {
+      const empty = document.createElement("li");
+      empty.className = "todo-empty";
+      empty.textContent = todos.length
+        ? "В этом фильтре пока пусто."
+        : "Задач пока нет — добавь первую!";
+      list.append(empty);
+    }
+
+    for (const t of visible) {
+      const li = document.createElement("li");
+      li.className = "todo-item" + (t.done ? " done" : "");
+      li.dataset.id = t.id;
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "todo-check";
+      check.checked = t.done;
+      check.setAttribute("aria-label", "Отметить выполненной");
+
+      const text = document.createElement("span");
+      text.className = "todo-text";
+      text.textContent = t.text;
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "todo-delete";
+      del.textContent = "×";
+      del.title = "Удалить задачу";
+      del.setAttribute("aria-label", "Удалить задачу");
+
+      li.append(check, text, del);
+      list.append(li);
+    }
+
+    const left = todos.filter((t) => !t.done).length;
+    const doneCount = todos.length - left;
+    count.textContent = todos.length
+      ? `Осталось: ${left} из ${todos.length}`
+      : "";
+    clearBtn.disabled = doneCount === 0;
+    chips.forEach((c) =>
+      c.classList.toggle("is-active", c.dataset.filter === filter),
+    );
+  }
+
+  function addTodo() {
+    const value = input.value.trim();
+    if (!value) {
+      input.focus();
+      nexusSounds.error();
+      return;
+    }
+    todos.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: value, done: false });
+    input.value = "";
+    input.focus();
+    save();
+    render();
+    nexusSounds.success();
+  }
+
+  document.getElementById("todo-add").addEventListener("click", addTodo);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") addTodo();
+  });
+
+  list.addEventListener("click", (event) => {
+    const li = event.target.closest(".todo-item");
+    if (!li) return;
+    const todo = todos.find((t) => t.id === li.dataset.id);
+    if (!todo) return;
+    if (event.target.closest(".todo-delete")) {
+      todos = todos.filter((t) => t !== todo);
+    } else if (event.target.closest(".todo-check, .todo-text")) {
+      todo.done = !todo.done;
+    } else {
+      return;
+    }
+    save();
+    render();
+  });
+
+  chips.forEach((chip) =>
+    chip.addEventListener("click", () => {
+      filter = chip.dataset.filter;
+      render();
+    }),
+  );
+
+  clearBtn.addEventListener("click", () => {
+    todos = todos.filter((t) => !t.done);
+    save();
+    render();
+  });
+
+  render();
+  input.focus();
 }
